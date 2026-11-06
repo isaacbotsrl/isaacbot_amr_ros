@@ -445,7 +445,20 @@ void PhidgetMotorDriver::configureMotorChannel()
             PhidgetMotorVelocityController_setAcceleration);
     }
 
-    if (settings_.motor_stall_velocity_rpm) {
+    // DCC1020 firmware 104 has no StallVelocity at all: every call returns EPHIDGET_UNSUPPORTED.
+    // Skip it there instead of failing configure; WheelStallMonitor still covers the stall from
+    // measured data. A board that supports it keeps the strict range check below.
+    double probed_min_stall_velocity = 0.0;
+    if (settings_.motor_stall_velocity_rpm &&
+        isUnsupportedReturnCode(
+            PhidgetMotorVelocityController_getMinStallVelocity(motor_handle_, &probed_min_stall_velocity)))
+    {
+        RCLCPP_WARN(
+            logger_,
+            "Motor hub port %d (serial %d): the board firmware does not support motor_stall_velocity_rpm; "
+            "board stall protection is off, WheelStallMonitor still applies.",
+            channel_, serial_number_);
+    } else if (settings_.motor_stall_velocity_rpm) {
         setInRange(
             motor_handle_, channel_, "motor_stall_velocity_rpm", *settings_.motor_stall_velocity_rpm,
             PhidgetMotorVelocityController_getMinStallVelocity, PhidgetMotorVelocityController_getMaxStallVelocity,
@@ -897,6 +910,11 @@ std::uint8_t PhidgetMotorDriver::getFaultFlags() const
 bool PhidgetMotorDriver::isFailsafeTrippedReturnCode(const PhidgetReturnCode res)
 {
     return res == EPHIDGET_FAILSAFE;
+}
+
+bool PhidgetMotorDriver::isUnsupportedReturnCode(const PhidgetReturnCode res)
+{
+    return res == EPHIDGET_UNSUPPORTED;
 }
 
 PhidgetMotorDriver::FailsafeAction PhidgetMotorDriver::selectFailsafeAction(

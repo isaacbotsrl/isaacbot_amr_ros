@@ -38,6 +38,20 @@ TEST(PhidgetMotorDriverFailsafeTest, OtherReturnCodesAreNotTreatedAsTripped)
     EXPECT_FALSE(PhidgetMotorDriver::isFailsafeTrippedReturnCode(EPHIDGET_NOTATTACHED));
 }
 
+TEST(PhidgetMotorDriverUnsupportedTest, UnsupportedReturnCodeIsRecognized)
+{
+    // What DCC1020 firmware 104 returns for every StallVelocity call.
+    EXPECT_TRUE(PhidgetMotorDriver::isUnsupportedReturnCode(EPHIDGET_UNSUPPORTED));
+}
+
+TEST(PhidgetMotorDriverUnsupportedTest, OtherErrorsStillFailConfigure)
+{
+    EXPECT_FALSE(PhidgetMotorDriver::isUnsupportedReturnCode(EPHIDGET_OK));
+    EXPECT_FALSE(PhidgetMotorDriver::isUnsupportedReturnCode(EPHIDGET_INVALIDARG));
+    EXPECT_FALSE(PhidgetMotorDriver::isUnsupportedReturnCode(EPHIDGET_TIMEOUT));
+    EXPECT_FALSE(PhidgetMotorDriver::isUnsupportedReturnCode(EPHIDGET_NOTATTACHED));
+}
+
 using FailsafeAction = PhidgetMotorDriver::FailsafeAction;
 
 TEST(PhidgetMotorDriverFailsafeTest, NeverEnabledChannelIsEnabled)

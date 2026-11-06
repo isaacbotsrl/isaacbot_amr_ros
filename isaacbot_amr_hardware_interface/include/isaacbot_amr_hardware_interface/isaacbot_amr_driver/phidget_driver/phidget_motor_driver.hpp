@@ -113,6 +113,10 @@ public:
     // the board reports the same way) rejected it.
     static bool isFailsafeTrippedReturnCode(const PhidgetReturnCode res);
 
+    // Whether a PhidgetReturnCode means the board's firmware lacks the feature entirely (e.g.
+    // StallVelocity on DCC1020 firmware 104), as opposed to a value or communication error.
+    static bool isUnsupportedReturnCode(const PhidgetReturnCode res);
+
     // What armFailsafe() has to do to leave the channel with a working, freshly-fed watchdog.
     // A Phidget channel's failsafe can only be enabled once per open, and once it has tripped the
     // channel rejects every further call until it is closed and re-opened (Phidget Failsafe
