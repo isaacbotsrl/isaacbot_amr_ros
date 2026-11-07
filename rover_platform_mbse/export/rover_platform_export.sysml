@@ -387,7 +387,7 @@
         doc /* The rover_battery shall declare design_capacity (default 40.0 Ah, range [0.1, 1000.0]), serial_number (default 224KA141600043) and watchdog_timeout_ms (default 10000, range [1, 600000]), and shall fail to start on an out-of-range override. */
       }
       requirement <'SWR-BAT-010'> 'Diagnostics: The rover_battery shall publish diagnostics under hardware ID RoverBattery with Battery...' {
-        doc /* The rover_battery shall publish diagnostics under hardware ID 'RoverBattery' with 'Battery errors' (STALE before data, ERROR listing every active BMS alarm name or the watchdog error, OK otherwise) and 'Battery status' (present, charge state, health, voltage, current, SOC, charge, design capacity, temperature, cell count, min/max cell voltage and difference). */
+        doc /* The rover_battery shall publish diagnostics under hardware ID 'RoverBattery' with 'Battery errors' (STALE before data; ERROR listing every active BMS level-two alarm, failure alarm or the watchdog error; otherwise WARN listing every active BMS level-one alarm; OK otherwise) and 'Battery status' (present, charge state, health, voltage, current, SOC, charge, design capacity, temperature, cell count, min/max cell voltage and difference). */
       }
       requirement <'SWR-BAT-011'> 'Build: The rover_battery shall, in rover_battery.launch.py, load rover_battery_node and the UD...' {
         doc /* The rover_battery shall, in rover_battery.launch.py, load rover_battery_node and the UDP receiver as components of one component container (rover_battery_container) with intra-process communication, bringing the lifecycle-managed receiver to ACTIVE through its autostart parameter. */

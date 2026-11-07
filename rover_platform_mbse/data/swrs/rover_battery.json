@@ -231,10 +231,10 @@
     {
       "id": "SWR-BAT-010",
       "category": "Diagnostics",
-      "text": "The rover_battery shall publish diagnostics under hardware ID 'RoverBattery' with 'Battery errors' (STALE before data, ERROR listing every active BMS alarm name or the watchdog error, OK otherwise) and 'Battery status' (present, charge state, health, voltage, current, SOC, charge, design capacity, temperature, cell count, min/max cell voltage and difference).",
-      "rationale": "Battery faults must reach /diagnostics as ERROR per SYS-SR-022.",
+      "text": "The rover_battery shall publish diagnostics under hardware ID 'RoverBattery' with 'Battery errors' (STALE before data; ERROR listing every active BMS level-two alarm, failure alarm or the watchdog error; otherwise WARN listing every active BMS level-one alarm; OK otherwise) and 'Battery status' (present, charge state, health, voltage, current, SOC, charge, design capacity, temperature, cell count, min/max cell voltage and difference).",
+      "rationale": "Battery faults must reach /diagnostics as ERROR per SYS-SR-022. Daly grades each limit in two stages: level one is an early warning, level two is protection (the BMS cuts charge or discharge), so level-one alarms are WARN.",
       "verification": "Test",
-      "acceptance": "Integration test: after a valid packet the 'Battery status' task carries the published values; an active BMS alarm or watchdog expiry makes 'Battery errors' ERROR and it returns to OK on the next clean frame.",
+      "acceptance": "Integration test: after a valid packet the 'Battery status' task carries the published values; an active level-two BMS alarm or watchdog expiry makes 'Battery errors' ERROR, an active level-one alarm alone makes it WARN, and it returns to OK on the next clean frame.",
       "priority": "Should",
       "status": "As-Built",
       "parents": [
@@ -244,15 +244,16 @@
       "evidence": [
         "rover_battery/src/infrastructure/rover_battery_node.cpp:73",
         "rover_battery/src/infrastructure/ros2_battery_state_publisher.cpp:87-88",
-        "rover_battery/src/infrastructure/ros2_battery_state_publisher.cpp:134-202",
-        "rover_battery/src/domain/battery_classifier.cpp:139-150"
+        "rover_battery/src/infrastructure/ros2_battery_state_publisher.cpp:135-222",
+        "rover_battery/src/domain/battery_classifier.cpp:35-49",
+        "rover_battery/src/domain/battery_classifier.cpp:146-170"
       ],
       "implementation": "Implemented",
       "verified_by": [
         "rover_battery/test/integration/test_rover_battery_node.cpp",
         "rover_battery/test/unit/test_battery_classifier.cpp"
       ],
-      "comments": "'Battery status' always summarises OK, even with present=false. Diagnostic rate is the diagnostic_updater default period (not set in this package)."
+      "comments": "'Battery status' always summarises OK, even with present=false. Diagnostic rate is the diagnostic_updater default period (not set in this package). The task keeps the name 'Battery errors' although it can report WARN, so saved layouts and recorded diagnostics stay comparable."
     },
     {
       "id": "SWR-BAT-011",
