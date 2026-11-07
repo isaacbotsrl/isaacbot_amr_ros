@@ -44,6 +44,7 @@ public:
 private:
     void logBatteryStatus(const BatteryStateMsg & battery_state);
     void logErrors(const std::string & error_msg);
+    void logWarnings(const std::string & warning_msg);
     void diagnoseErrors(diagnostic_updater::DiagnosticStatusWrapper & status);
     void diagnoseStatus(diagnostic_updater::DiagnosticStatusWrapper & status);
 
@@ -55,6 +56,8 @@ private:
 
     // Errors of the latest report; empty once the BMS alarms clear.
     std::string error_msg_;
+    // Level-one (early warning) alarms of the latest report; empty once they clear.
+    std::string warning_msg_;
     // False until the first report (real or watchdog-stale), so diagnostics read STALE, not OK.
     bool has_report_{false};
     BatteryStateMsg battery_state_;

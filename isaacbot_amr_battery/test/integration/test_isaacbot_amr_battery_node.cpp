@@ -16,10 +16,12 @@
 
 #include <chrono>
 #include <cmath>
+#include <cstddef>
 #include <cstring>
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -58,6 +60,13 @@ std::vector<uint8_t> makePacket(float soc, int status, int cells)
     std::memcpy(bytes.data(), &frame.data, sizeof(frame.data));
     std::memcpy(bytes.data() + sizeof(frame.data), &frame.alarms, sizeof(frame.alarms));
     return bytes;
+}
+
+/** Sets alarm bit `bit` of alarm byte `byte` in a packet built by makePacket(). */
+void setAlarmBit(std::vector<uint8_t> & packet, std::size_t byte, int bit)
+{
+    packet[sizeof(isaacbot_amr_battery::domain::BmsData) + byte] |=
+        static_cast<uint8_t>(1u << bit);
 }
 
 class IsaacbotBatteryNodeTest : public ::testing::Test
@@ -265,6 +274,50 @@ TEST_F(IsaacbotBatteryNodeTest, BatteryStatusDiagnosticReportsBatteryValues)
     EXPECT_EQ(values["Charge (Ah)"], "24.00");
     EXPECT_EQ(values["Min cell voltage (V)"], "3.300");
     EXPECT_TRUE(values.count("Design capacity (Ah)") > 0);
+}
+
+TEST_F(IsaacbotBatteryNodeTest, BatteryErrorsDiagnosticGradesAlarmsByLevel)
+{
+    startNode({rclcpp::Parameter("diagnostic_updater.period", 0.1)});
+    ASSERT_TRUE(waitForDiscovery());
+
+    std::optional<diagnostic_msgs::msg::DiagnosticStatus> latest;
+    auto diagnostics_sub = tester_->create_subscription<diagnostic_msgs::msg::DiagnosticArray>(
+        "/diagnostics", 10,
+        [&latest](const diagnostic_msgs::msg::DiagnosticArray & msg) {
+            for (const auto & status : msg.status) {
+                if (status.name == "isaacbot_amr_battery_node: Battery errors" &&
+                    status.level != diagnostic_msgs::msg::DiagnosticStatus::STALE)
+                {
+                    latest = status;
+                }
+            }
+        });
+
+    // Level one (early warning): levelOneCellVoltageTooHigh, byte 0 bit 0 -> WARN.
+    auto warning_packet = makePacket(100.0f, 1, 8);
+    setAlarmBit(warning_packet, 0, 0);
+    ASSERT_TRUE(spinUntil(
+        [&latest] {
+            return latest && latest->level == diagnostic_msgs::msg::DiagnosticStatus::WARN;
+        }, 5s, [&] {publishPacket(warning_packet);}));
+    EXPECT_EQ(latest->message, "Battery has warning");
+
+    // Level two (protection): levelTwoCellVoltageTooHigh, byte 0 bit 1 -> ERROR.
+    auto error_packet = makePacket(100.0f, 1, 8);
+    setAlarmBit(error_packet, 0, 1);
+    ASSERT_TRUE(spinUntil(
+        [&latest] {
+            return latest && latest->level == diagnostic_msgs::msg::DiagnosticStatus::ERROR;
+        }, 5s, [&] {publishPacket(error_packet);}));
+    EXPECT_EQ(latest->message, "Battery has error");
+
+    // Alarms cleared -> OK again.
+    const auto clean_packet = makePacket(100.0f, 1, 8);
+    ASSERT_TRUE(spinUntil(
+        [&latest] {
+            return latest && latest->level == diagnostic_msgs::msg::DiagnosticStatus::OK;
+        }, 5s, [&] {publishPacket(clean_packet);}));
 }
 
 TEST(IsaacbotBatteryNodeParameters, RejectsOutOfRangeValues)

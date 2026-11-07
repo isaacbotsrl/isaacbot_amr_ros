@@ -20,6 +20,7 @@
 #include <cstring>
 #include <limits>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace isaacbot_amr_battery::domain
@@ -35,10 +36,16 @@ struct AlarmEntry
 {
     const char * name;
     AlarmAccessor is_active;
+    AlarmSeverity severity;
 };
 
+// Daly grades each threshold in two stages: level one is the early warning, level two the
+// protection stage. Every levelOne* alarm is therefore a warning; level two, FET and module
+// failures are errors.
 #define ISAACBOT_AMR_BATTERY_ALARM(field) \
-    AlarmEntry{#field, [](const BmsAlarms & a) -> bool {return a.field;}}
+    AlarmEntry{#field, [](const BmsAlarms & a) -> bool {return a.field;}, \
+        std::string_view{#field}.rfind("levelOne", 0) == 0 ? \
+        AlarmSeverity::Warning : AlarmSeverity::Error}
 
 constexpr std::array kAlarmTable{
     ISAACBOT_AMR_BATTERY_ALARM(levelOneCellVoltageTooHigh),
@@ -149,6 +156,19 @@ std::vector<std::string> describeAlarms(const BmsAlarms & alarms)
     return active;
 }
 
+std::vector<std::string> describeAlarms(const BmsAlarms & alarms, AlarmSeverity severity)
+{
+    std::vector<std::string> active;
+
+    for (const auto & entry : kAlarmTable) {
+        if (entry.severity == severity && entry.is_active(alarms)) {
+            active.emplace_back(entry.name);
+        }
+    }
+
+    return active;
+}
+
 ChargeState classifyChargeState(const BmsData & data)
 {
     switch (data.chargeDischargeStatus) {
@@ -224,7 +244,8 @@ BatteryReport buildBatteryReport(const BmsFrame & frame, const BatteryIdentity &
     BatteryReport report;
     report.reading = toBatteryReading(frame, identity);
     report.charging = toChargingInfo(frame.data);
-    report.errors = describeAlarms(frame.alarms);
+    report.errors = describeAlarms(frame.alarms, AlarmSeverity::Error);
+    report.warnings = describeAlarms(frame.alarms, AlarmSeverity::Warning);
     return report;
 }
 

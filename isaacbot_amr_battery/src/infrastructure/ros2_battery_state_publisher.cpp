@@ -98,6 +98,7 @@ void Ros2BatteryStatePublisher::publish(const domain::BatteryReport & report)
     charging_status_pub_->publish(charging_status_);
 
     logErrors(joinErrors(report.errors));
+    logWarnings(joinErrors(report.warnings));
 }
 
 void Ros2BatteryStatePublisher::logBatteryStatus(const BatteryStateMsg & battery_state)
@@ -146,6 +147,18 @@ void Ros2BatteryStatePublisher::logErrors(const std::string & error_msg)
         logger_, *clock_, kLogThrottleMs, "Isaacbot battery error: " << error_msg);
 }
 
+void Ros2BatteryStatePublisher::logWarnings(const std::string & warning_msg)
+{
+    warning_msg_ = warning_msg;
+
+    if (warning_msg.empty()) {
+        return;
+    }
+
+    RCLCPP_WARN_STREAM_THROTTLE(
+        logger_, *clock_, kLogThrottleMs, "Isaacbot battery warning: " << warning_msg);
+}
+
 void Ros2BatteryStatePublisher::diagnoseErrors(
     diagnostic_updater::DiagnosticStatusWrapper & status)
 {
@@ -162,6 +175,13 @@ void Ros2BatteryStatePublisher::diagnoseErrors(
         message = "Battery has error";
 
         status.add("Error message", error_msg_);
+    } else if (!warning_msg_.empty()) {
+        error_level = diagnostic_updater::DiagnosticStatusWrapper::WARN;
+        message = "Battery has warning";
+    }
+
+    if (!warning_msg_.empty()) {
+        status.add("Warning message", warning_msg_);
     }
 
     status.summary(error_level, message);

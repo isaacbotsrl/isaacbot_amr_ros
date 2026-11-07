@@ -42,6 +42,12 @@ BatteryHealth classifyBatteryHealth(const BmsAlarms & alarms);
 /** Names of every active alarm, in BMS bit order. */
 std::vector<std::string> describeAlarms(const BmsAlarms & alarms);
 
+/** Daly level-one alarms are early warnings; level-two alarms and failures are errors. */
+enum class AlarmSeverity { Warning, Error };
+
+/** Names of the active alarms of one severity, in BMS bit order. */
+std::vector<std::string> describeAlarms(const BmsAlarms & alarms, AlarmSeverity severity);
+
 /** Maps the BMS charge/discharge status (0 idle, 1 charge, 2 discharge) to a charge state. */
 ChargeState classifyChargeState(const BmsData & data);
 

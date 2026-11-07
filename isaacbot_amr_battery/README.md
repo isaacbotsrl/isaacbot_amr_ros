@@ -9,7 +9,7 @@ Decodes BMS telemetry received over UDP and publishes the isaacbot's battery sta
 | in  | `battery_udp_data` | `udp_msgs/UdpPacket` (from `isaacbot_amr_udp_driver`, 392-byte BMS payload sent by the ESP32 `isaacbot_amr_led_bms_ble_controller`) |
 | out | `battery/battery_status` | `sensor_msgs/BatteryState` — used by `isaacbot_amr_safety` |
 | out | `battery/charging_status` | `isaacbot_amr_msgs/ChargingStatus` |
-| out | `diagnostics` | hardware id `IsaacbotBattery`, tasks `Battery errors`, `Battery status` (voltage, current, SoC, charge, design capacity, temperature, charge state, health, cell min / max) |
+| out | `diagnostics` | hardware id `IsaacbotBattery`, tasks `Battery errors` (ERROR for Daly level-two alarms, module failures and watchdog expiry; WARN for level-one early-warning alarms such as `levelOneCellVoltageTooHigh`), `Battery status` (voltage, current, SoC, charge, design capacity, temperature, charge state, health, cell min / max) |
 
 If no packet arrives within `watchdog_timeout_ms`, the node publishes a state with
 `present: false` and `POWER_SUPPLY_HEALTH_WATCHDOG_TIMER_EXPIRE`.

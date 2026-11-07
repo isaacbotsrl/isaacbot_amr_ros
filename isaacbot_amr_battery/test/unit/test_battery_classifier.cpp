@@ -155,6 +155,49 @@ TEST(DescribeAlarms, EveryDefinedBitHasAName)
     EXPECT_EQ(describeAlarms(all).size(), 48u);
 }
 
+TEST(DescribeAlarmsBySeverity, LevelOneCellOvervoltageIsAWarning)
+{
+    // Regression: a freshly charged pack raised levelOneCellVoltageTooHigh and it was logged as an
+    // error. Daly level one is the early warning stage; the BMS has not cut off anything yet.
+    const auto alarms = alarmsWithBits({{0, 0}});
+    EXPECT_EQ(describeAlarms(alarms, AlarmSeverity::Warning),
+              std::vector<std::string>{"levelOneCellVoltageTooHigh"});
+    EXPECT_TRUE(describeAlarms(alarms, AlarmSeverity::Error).empty());
+}
+
+TEST(DescribeAlarmsBySeverity, LevelTwoCellOvervoltageIsAnError)
+{
+    const auto alarms = alarmsWithBits({{0, 1}});
+    EXPECT_EQ(describeAlarms(alarms, AlarmSeverity::Error),
+              std::vector<std::string>{"levelTwoCellVoltageTooHigh"});
+    EXPECT_TRUE(describeAlarms(alarms, AlarmSeverity::Warning).empty());
+}
+
+TEST(DescribeAlarmsBySeverity, FailuresAreErrors)
+{
+    const auto alarms = alarmsWithBits({{6, 3}});
+    EXPECT_EQ(describeAlarms(alarms, AlarmSeverity::Error),
+              std::vector<std::string>{"failureOfLowVoltageNoCharging"});
+    EXPECT_TRUE(describeAlarms(alarms, AlarmSeverity::Warning).empty());
+}
+
+TEST(DescribeAlarmsBySeverity, SeveritiesPartitionEveryAlarm)
+{
+    std::uint8_t raw[sizeof(BmsAlarms)];
+    std::memset(raw, 0xFF, sizeof(raw));
+    BmsAlarms all{};
+    std::memcpy(&all, raw, sizeof(raw));
+
+    const auto warnings = describeAlarms(all, AlarmSeverity::Warning);
+    const auto errors = describeAlarms(all, AlarmSeverity::Error);
+    EXPECT_EQ(warnings.size() + errors.size(), 48u);
+    // 14 two-stage thresholds (bytes 0-3), one level-one bit each
+    EXPECT_EQ(warnings.size(), 14u);
+    for (const auto & name : warnings) {
+        EXPECT_EQ(name.rfind("levelOne", 0), 0u) << name;
+    }
+}
+
 TEST(ClassifyChargeState, MapsBmsStatus)
 {
     EXPECT_EQ(classifyChargeState(makeFrame(50.0f, 0).data), ChargeState::NotCharging);
@@ -232,7 +275,19 @@ TEST(BuildBatteryReport, CombinesReadingChargingAndErrors)
     const auto report = buildBatteryReport(frame, BatteryIdentity{});
     EXPECT_EQ(report.reading.health, BatteryHealth::Dead);
     EXPECT_EQ(report.charging.charger_type, ChargerType::Unknown);
-    EXPECT_EQ(report.errors, std::vector<std::string>{"levelOneStateOfChargeTooLow"});
+    // A level-one alarm is a warning, but health still classifies a low SoC as dead.
+    EXPECT_TRUE(report.errors.empty());
+    EXPECT_EQ(report.warnings, std::vector<std::string>{"levelOneStateOfChargeTooLow"});
+}
+
+TEST(BuildBatteryReport, SplitsWarningsFromErrors)
+{
+    auto frame = makeFrame(100.0f, 1);
+    frame.alarms = alarmsWithBits({{0, 0}, {0, 5}});
+
+    const auto report = buildBatteryReport(frame, BatteryIdentity{});
+    EXPECT_EQ(report.warnings, std::vector<std::string>{"levelOneCellVoltageTooHigh"});
+    EXPECT_EQ(report.errors, std::vector<std::string>{"levelTwoPackVoltageTooHigh"});
 }
 
 TEST(StaleBatteryReport, ReportsWatchdogExpiry)

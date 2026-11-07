@@ -87,7 +87,8 @@ struct BatteryReport
 {
     BatteryReading reading;
     ChargingInfo charging;
-    std::vector<std::string> errors;  // empty = no active alarms
+    std::vector<std::string> errors;    // level-two alarms, failures, watchdog; empty = none
+    std::vector<std::string> warnings;  // level-one (early warning) alarms; empty = none
 };
 
 }  // namespace isaacbot_amr_battery::domain
