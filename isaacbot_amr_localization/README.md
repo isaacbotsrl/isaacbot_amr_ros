@@ -17,7 +17,7 @@ comes from `isaacbot_amr_gps_heading_node` (package `isaacbot_amr_gps_heading`),
 > The global EKF publishes `odometry/global` but never broadcasts `map → odom` on the isaacbot
 > (`publish_global_tf` defaults to `false` and no environment variable sets it).
 > `isaacbot_amr_orchestrator`'s `isaacbot_amr_indoor_nav_manager` owns `map → odom` (AMCL, SLAM, or
-> its own hold while no lidar or camera works).
+> its own hold while no lidar works).
 
 ## Interfaces
 

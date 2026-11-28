@@ -63,7 +63,6 @@ def test_topics_the_drive_ui_publishes_are_advertised(patterns, topic):
     '/isaacbot/hardware_interface/safety_status', '/isaacbot/battery/battery_status',
     '/isaacbot/mission_state', '/isaacbot/drive_mode',
     '/isaacbot/led/channel_1_preview', '/isaacbot/rc/channels', '/isaacbot/rc/calibration/state',
-    '/isaacbot/follow_me/status',
 ])
 def test_topics_the_uis_subscribe_to_are_advertised(patterns, topic):
     assert _allowed(patterns, topic)
@@ -100,7 +99,6 @@ def test_internal_topics_stay_off_the_bridge(patterns, topic):
     '/isaacbot/rc/calibration/start', '/isaacbot/rc/calibration/apply',
     '/isaacbot/isaacbot_amr_crsf_teleop_node/change_state', '/isaacbot/isaacbot_amr_crsf_teleop_node/get_state',
     '/isaacbot/led/set_animation', '/isaacbot/led/stop_animation', '/isaacbot/led/set_brightness',
-    '/isaacbot/follow_me/start', '/isaacbot/follow_me/stop',
     # Unnamespaced isaacbot.
     '/save_map', '/led/set_brightness',
 ])

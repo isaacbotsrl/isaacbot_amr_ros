@@ -89,10 +89,6 @@ Visualization Manager:
               Show Axes: false
               Show Trail: false
               Value: true
-            camera_link:
-              Alpha: 1
-              Show Axes: false
-              Show Trail: false
             fl_wheel_base_link:
               Alpha: 1
               Show Axes: false
@@ -162,8 +158,6 @@ Visualization Manager:
               Value: true
             isaacbot/body_link:
               Value: true
-            isaacbot/camera_link:
-              Value: true
             isaacbot/fl_wheel_base_link:
               Value: true
             isaacbot/fl_wheel_link:
@@ -198,8 +192,6 @@ Visualization Manager:
               isaacbot/base_footprint:
                 isaacbot/base_link:
                   isaacbot/body_link:
-                    isaacbot/camera_link:
-                      {}
                     isaacbot/fl_wheel_base_link:
                       isaacbot/fl_wheel_link:
                         {}
@@ -379,36 +371,6 @@ Visualization Manager:
         Value: /isaacbot/scan
       Use Fixed Frame: true
       Use rainbow: true
-      Value: true
-    - Alpha: 1
-      Class: rviz_default_plugins/PointStamped
-      Color: 204; 41; 204
-      Enabled: true
-      History Length: 1
-      Name: PointStamped
-      Radius: 0.20000000298023224
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        Filter size: 10
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /isaacbot/follow_me/target_pose
-      Value: true
-    - Class: rviz_default_plugins/MarkerArray
-      Enabled: true
-      Name: MarkerArray
-      Namespaces:
-        Value: true
-        acquire_zone: true
-        clusters: true
-        target: true
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /isaacbot/tracked_person/markers
       Value: true
   Enabled: true
   Global Options:

@@ -74,7 +74,7 @@ The full tables are in [Specification](hardware/specification.md).
 ## Scope
 
 This manual describes the platform only. Navigation, missions, the fleet interface (VDA 5050)
-and the payload sensors (lidar, GNSS, cameras) live in other repositories:
+and the payload sensors (lidar, GNSS) live in other repositories:
 `isaacbot_amr_orchestrator`, `isaacbot_amr_vda5050` and `isaacbot_amr_sensors`.
 
 ## Gallery

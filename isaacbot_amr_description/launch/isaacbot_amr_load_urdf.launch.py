@@ -144,20 +144,6 @@ def generate_launch_description():
     gps_rot_p = _env_float("ISAACBOT_AMR_SYSTEM_MOUNT_GPS_PITCH", "0.0")
     gps_rot_y = _env_float("ISAACBOT_AMR_SYSTEM_MOUNT_GPS_YAW", "0.0")
 
-    # RealSense mount pose relative to body_link. ASSUMPTION (not measured): 250 mm forward,
-    # 200 mm up, looking forward. Measure it on the isaacbot and set the variables.
-    camera_pos_x = _env_float("ISAACBOT_AMR_SYSTEM_MOUNT_CAMERA_X", "0.25")
-    camera_pos_y = _env_float("ISAACBOT_AMR_SYSTEM_MOUNT_CAMERA_Y", "0.0")
-    camera_pos_z = _env_float("ISAACBOT_AMR_SYSTEM_MOUNT_CAMERA_Z", "0.2")
-    camera_rot_r = _env_float("ISAACBOT_AMR_SYSTEM_MOUNT_CAMERA_ROLL", "0.0")
-    camera_rot_p = _env_float("ISAACBOT_AMR_SYSTEM_MOUNT_CAMERA_PITCH", "0.0")
-    camera_rot_y = _env_float("ISAACBOT_AMR_SYSTEM_MOUNT_CAMERA_YAW", "0.0")
-
-    # With use_sim, ISAACBOT_AMR_SYSTEM_USE_CAMERA also puts a Gazebo depth camera on camera_link (the
-    # same variable starts the RealSense driver on the isaacbot).
-    use_camera = os.environ.get("ISAACBOT_AMR_SYSTEM_USE_CAMERA", "").strip().lower() in (
-        "true", "1", "yes", "on")
-
     urdf_file = PythonExpression(["'", robot_model, ".urdf.xacro'"])
     robot_description_content = Command(
         [
@@ -184,12 +170,6 @@ def generate_launch_description():
             f"'{gps_pos_x} {gps_pos_y} {gps_pos_z}'",
             " gps_rpy:=",
             f"'{gps_rot_r} {gps_rot_p} {gps_rot_y}'",
-            " camera_xyz:=",
-            f"'{camera_pos_x} {camera_pos_y} {camera_pos_z}'",
-            " camera_rpy:=",
-            f"'{camera_rot_r} {camera_rot_p} {camera_rot_y}'",
-            " use_camera:=",
-            "true" if use_camera else "false",
             " namespace:=",
             namespace,
         ]
